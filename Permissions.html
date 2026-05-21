@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>จัดการสิทธิ์ Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #f0f2f5;
+      --bg-card: #ffffff;
+      --text-primary: #1e293b;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent-blue: #0284c7;
+      --accent-red: #dc2626;
+      --border-color: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg-main);
+      color: var(--text-primary);
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      min-height: 100vh;
+      padding: 24px 14px;
+    }
+    .shell {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+      padding: 20px;
+    }
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin: 0;
+    }
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-top: 4px;
+    }
+    label {
+      color: var(--text-secondary);
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .form-control {
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      padding: 0.65rem 0.75rem;
+    }
+    .form-control:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+    }
+    .btn {
+      border-radius: 8px;
+      font-weight: 600;
+      padding: 0.62rem 1rem;
+    }
+    .btn-primary {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+    }
+    .viewer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: #fff;
+    }
+    .viewer-email {
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+    .viewer-note {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      margin-top: 2px;
+    }
+    .empty-state {
+      border: 1px dashed #cbd5e1;
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 18px;
+      text-align: center;
+      background: #f8fafc;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="panel">
+      <div class="mb-4">
+        <h1>จัดการสิทธิ์ Dashboard</h1>
+        <div class="subtitle">เพิ่มหรือลบอีเมลที่มีสิทธิ์ดูหน้าแผนขาย & การตลาด</div>
+      </div>
+
+      <div id="loginBox">
+        <label for="adminPassword">รหัสผู้บริหาร</label>
+        <div class="input-group">
+          <input type="password" id="adminPassword" class="form-control" placeholder="กรอกรหัสผู้บริหาร">
+          <button class="btn btn-primary" onclick="loadPermissions()">เข้าสู่ระบบ</button>
+        </div>
+      </div>
+
+      <div id="permissionBox" class="hidden">
+        <div class="alert alert-info py-2" id="currentUserBox"></div>
+
+        <label for="viewerEmail">เพิ่มอีเมลที่ดู Dashboard ได้</label>
+        <form class="input-group mb-3" onsubmit="addViewer(event)">
+          <input type="email" id="viewerEmail" class="form-control" placeholder="name@company.com" required>
+          <button class="btn btn-primary" id="btnAdd" type="submit">เพิ่มสิทธิ์</button>
+        </form>
+
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <h2 class="h6 fw-bold m-0">รายชื่อที่กำหนดผ่านหน้าเว็บ</h2>
+          <button class="btn btn-outline-secondary btn-sm" onclick="loadPermissions()">รีเฟรช</button>
+        </div>
+        <div id="editableList"></div>
+
+        <div class="mt-4">
+          <h2 class="h6 fw-bold">รายชื่อที่ล็อกไว้ใน Code.gs</h2>
+          <div id="staticList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let adminPassword = '';
+
+    function setBusy(id, busy, text) {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      btn.disabled = busy;
+      if (text) btn.innerText = text;
+    }
+
+    function loadPermissions() {
+      adminPassword = document.getElementById('adminPassword').value;
+      if (!adminPassword) {
+        alert('กรุณากรอกรหัสผู้บริหาร');
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(data => {
+          document.getElementById('loginBox').classList.add('hidden');
+          document.getElementById('permissionBox').classList.remove('hidden');
+          renderPermissions(data);
+        })
+        .withFailureHandler(err => alert(err.message || err))
+        .getDashboardPermissionData(adminPassword);
+    }
+
+    function renderPermissions(data) {
+      document.getElementById('currentUserBox').innerText = data.currentUserEmail
+        ? `อีเมลผู้ใช้ปัจจุบัน: ${data.currentUserEmail}`
+        : 'ระบบอ่านอีเมลผู้ใช้ปัจจุบันไม่ได้ ถ้าจะล็อกสิทธิ์ด้วยอีเมล ให้ตั้งค่า Web App ให้ผู้ใช้ต้องล็อกอิน';
+
+      renderEditableList(data.editableViewers || []);
+      renderStaticList(data.staticViewers || []);
+    }
+
+    function renderEditableList(viewers) {
+      const box = document.getElementById('editableList');
+      if (!viewers.length) {
+        box.innerHTML = '<div class="empty-state">ยังไม่มีรายชื่อ ถ้ายังว่างอยู่ Dashboard จะเปิดให้ทุกคนที่เข้า Web App ได้</div>';
+        return;
+      }
+
+      box.innerHTML = viewers.map(email => `
+        <div class="viewer-row">
+          <div>
+            <div class="viewer-email">${email}</div>
+            <div class="viewer-note">กำหนดผ่านหน้าเว็บ</div>
+          </div>
+          <button class="btn btn-outline-danger btn-sm" onclick="removeViewer('${email}')">ลบ</button>
+        </div>
+      `).join('');
+    }
+
+    function renderStaticList(viewers) {
+      const box = document.getElementById('staticList');
+      if (!viewers.length) {
+        box.innerHTML = '<div class="empty-state">ไม่มีรายชื่อที่ล็อกไว้ใน Code.gs</div>';
+        return;
+      }
+
+      box.innerHTML = viewers.map(email => `
+        <div class="viewer-row">
+          <div>
+            <div class="viewer-email">${email}</div>
+            <div class="viewer-note">แก้ไขได้จาก Code.gs เท่านั้น</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addViewer(event) {
+      event.preventDefault();
+      const email = document.getElementById('viewerEmail').value;
+      setBusy('btnAdd', true, 'กำลังเพิ่ม...');
+
+      google.script.run
+        .withSuccessHandler(res => {
+          alert(res.message);
+          document.getElementById('viewerEmail').value = '';
+          renderEditableList(res.viewers || []);
+          setBusy('btnAdd', false, 'เพิ่มสิทธิ์');
+        })
+        .withFailureHandler(err => {
+          alert(err.message || err);
+          setBusy('btnAdd', false, 'เพิ่มสิทธิ์');
+        })
+        .addDashboardViewer(adminPassword, email);
+    }
+
+    function removeViewer(email) {
+      if (!confirm(`ลบสิทธิ์ ${email}?`)) return;
+
+      google.script.run
+        .withSuccessHandler(res => {
+          alert(res.message);
+          renderEditableList(res.viewers || []);
+        })
+        .withFailureHandler(err => alert(err.message || err))
+        .removeDashboardViewer(adminPassword, email);
+    }
+  </script>
+</body>
+</html>

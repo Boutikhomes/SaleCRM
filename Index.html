@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html>
+<head>
+ <base target="_top">
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Sales & Walk-in System</title>
+ <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+ <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+ <style>
+ /* ===== 🎨 ธีมสีใหม่: Clean & Minimal ===== */
+ :root {
+ --bg-main: #f0f2f5;  
+ --bg-card: #ffffff;  
+ --bg-card-inner: #f8f9fa;  
+ --bg-input: #ffffff; 
+ --text-primary: #1e293b; 
+ --text-secondary: #475569; 
+ --text-muted: #64748b; 
+ --accent-blue: #0284c7;  
+ --accent-green: #059669; 
+ --accent-orange: #d97706;  
+ --accent-red: #dc2626; 
+ --border-color: #e2e8f0; 
+ --glow-blue: rgba(2, 132, 199, 0.15);
+ }
+ * { box-sizing: border-box; }
+ body {
+ background: var(--bg-main);
+ font-family: 'Prompt', 'Sarabun', sans-serif;
+ color: var(--text-primary);
+ padding: 0; margin: 0;
+ font-size: 0.92rem;
+ min-height: 100vh;
+ position: relative; 
+ }
+ ::-webkit-scrollbar { width: 6px; }
+ ::-webkit-scrollbar-track { background: var(--bg-main); }
+ ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+
+ .app-header {
+ background: var(--bg-card); border-bottom: 1px solid var(--border-color);
+ padding: 1rem 0; position: relative; z-index: 50;
+ box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+ }
+ .app-header h2 { font-weight: 700; font-size: 1.3rem; color: var(--text-primary); margin: 0; letter-spacing: -0.01em; }
+ .app-header .subtitle { font-size: 0.8rem; color: var(--text-muted); font-weight: 400; }
+
+ .bottom-nav {
+ position: fixed; bottom: 0; left: 0; right: 0;
+ background: var(--bg-card); border-top: 1px solid var(--border-color);
+ display: flex; z-index: 200; height: 60px; padding: 0; margin: 0;
+ box-shadow: 0 -4px 15px rgba(0,0,0,0.05);
+ }
+ .bottom-nav button {
+ flex: 1; border: none; background: transparent; color: var(--text-muted);
+ font-size: 0.75rem; font-weight: 500; padding: 8px 4px;
+ font-family: 'Prompt', sans-serif; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
+ }
+ .bottom-nav button .nav-icon { font-size: 1.25rem; }
+ .bottom-nav button.active { color: var(--accent-blue); font-weight: 600; }
+
+ .admin-row { display: flex; gap: 6px; align-items: center; justify-content: center; margin-top: 8px; position: relative; z-index: 60; }
+ .admin-row input { background: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-primary); font-size: 0.8rem; padding: 6px 10px; border-radius: 8px; max-width: 140px; font-family: 'Prompt', sans-serif; }
+ .admin-row input:focus { outline: none; border-color: var(--accent-orange); }
+ .admin-row button { background: var(--bg-card-inner); border: 1px solid var(--border-color); color: var(--accent-orange); font-size: 0.8rem; padding: 6px 12px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+
+ .card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); margin-bottom: 20px; padding: 1.25rem; position: relative; z-index: 10; }
+ .hidden { display: none !important; }
+
+ .form-control, .form-select { background: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 10px; font-size: 0.9rem; padding: 0.55rem 0.75rem; font-family: 'Prompt', sans-serif; }
+ .form-control:focus, .form-select:focus { background: var(--bg-input); color: var(--text-primary); border-color: var(--accent-blue); box-shadow: 0 0 0 3px var(--glow-blue); }
+ .form-control::placeholder { color: #94a3b8; }
+ label, .form-label { color: var(--text-secondary); font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem; }
+
+ .btn-primary { background: var(--accent-blue); border: none; font-weight: 600; border-radius: 10px; padding: 0.6rem 1.2rem; color: #fff; }
+ .btn-success { background: var(--accent-green); border: none; font-weight: 600; border-radius: 10px; color: #fff; }
+ .btn-warning { background: #f59e0b; border: none; color: #fff; font-weight: 600; border-radius: 10px; }
+ .btn-danger { background: var(--accent-red); border: none; font-weight: 600; border-radius: 10px; color: #fff; }
+ .btn-dark { background: var(--text-primary); border: none; color: #fff; font-weight: 600; border-radius: 10px; }
+ .btn-secondary { background: #cbd5e1; border: none; color: var(--text-primary); font-weight: 500; border-radius: 10px; }
+ .btn-outline-primary { border: 1px solid var(--accent-blue); color: var(--accent-blue); background: transparent; font-weight: 600; border-radius: 10px; }
+ .btn-outline-secondary { border: 1px solid #94a3b8; color: var(--text-secondary); background: transparent; font-weight: 500; border-radius: 10px; }
+ .btn-sm { font-size: 0.8rem; padding: 0.35rem 0.75rem; }
+
+ .nav-tabs { border-bottom: 1px solid var(--border-color); gap: 4px; flex-wrap: nowrap; overflow-x: auto; margin-bottom: 1rem; }
+ .nav-tabs .nav-link { color: var(--text-secondary); border: none; font-weight: 500; font-size: 0.85rem; border-radius: 10px 10px 0 0; padding: 0.6rem 0.8rem; background: var(--bg-card-inner); white-space: nowrap; }
+ .nav-tabs .nav-link.active { color: var(--accent-blue); background: #e0f2fe; border-bottom: 3px solid var(--accent-blue); font-weight: 600; }
+
+ .badge { font-weight: 500; font-size: 0.72rem; padding: 0.3em 0.6em; border-radius: 6px; }
+ .badge.bg-primary { background: #e0f2fe !important; color: var(--accent-blue); }
+ .badge.bg-danger { background: #fee2e2 !important; color: var(--accent-red); }
+ .badge.bg-warning { background: #fef3c7 !important; color: var(--accent-orange); }
+ .badge.bg-success { background: #d1fae5 !important; color: var(--accent-green); }
+ .badge.bg-secondary { background: #f1f5f9 !important; color: var(--text-secondary); border: 1px solid var(--border-color); }
+ .badge.bg-info { background: #e0f2fe !important; color: var(--accent-blue); }
+
+ .list-group-item { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 12px !important; margin-bottom: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+ .history-box { background: var(--bg-card-inner); border: 1px solid var(--border-color); padding: 12px; border-radius: 12px; font-size: 0.85rem; max-height: 220px; overflow-y: auto; color: var(--text-primary); }
+ .history-item { border-bottom: 1px solid var(--border-color); margin-bottom: 8px; padding-bottom: 8px; }
+ .history-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+ #followUpFormBox { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.2rem; }
+
+ .alert-info { background: #e0f2fe; border: 1px solid #bae6fd; color: #0369a1; border-radius: 10px; font-size: 0.85rem; }
+ .filter-box { background: var(--bg-card-inner); border: 1px solid var(--border-color); border-radius: 12px; padding: 0.8rem 1rem; }
+ #leadValleyFields { background: #f0f9ff !important; border: 1px solid #bae6fd !important; border-radius: 12px; }
+
+ .section-title { font-weight: 700; font-size: 1.15rem; margin-bottom: 1rem; color: var(--text-primary); }
+ .section-title.blue { color: var(--accent-blue); }
+ .section-title.green { color: var(--accent-green); }
+ .section-title.orange { color: var(--accent-orange); }
+
+ .input-group .form-control, .input-group .form-select, .input-group .btn { border-radius: 10px; }
+ .input-group > :not(:first-child) { margin-left: -1px; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+ .input-group > :not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+
+ .text-primary { color: var(--accent-blue) !important; }
+ .text-success { color: var(--accent-green) !important; }
+ .text-danger { color: var(--accent-red) !important; }
+ .text-warning { color: var(--accent-orange) !important; }
+ .text-muted { color: var(--text-muted) !important; }
+ .fw-bold { font-weight: 600; }
+ .border-bottom { border-color: var(--border-color) !important; }
+
+ .due-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 0.72rem; font-weight: 600; padding: 3px 8px; border-radius: 50px; }
+ .due-pill.overdue { background: #fee2e2; color: var(--accent-red); border: 1px solid #fecaca; }
+ .due-pill.today { background: #fef3c7; color: var(--accent-orange); border: 1px solid #fde68a; }
+ .due-pill.upcoming { background: #f1f5f9; color: var(--text-secondary); border: 1px solid #e2e8f0; }
+
+ .summary-bar { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+ .summary-chip { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 10px 14px; display: flex; flex-direction: column; align-items: center; flex: 1; min-width: 80px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+ .summary-chip .chip-num { font-size: 1.4rem; font-weight: 700; line-height: 1.2; }
+ .summary-chip .chip-label { font-size: 0.75rem; color: var(--text-secondary); font-weight: 500; }
+ .summary-chip.urgent .chip-num { color: var(--accent-red); }
+ .summary-chip.lead .chip-num { color: var(--accent-blue); }
+ .summary-chip.walkin .chip-num { color: var(--accent-green); }
+
+ @media (max-width: 576px) {
+ body { font-size: 0.9rem; padding-bottom: 80px; }
+ .app-header h2 { font-size: 1.15rem; }
+ .card { padding: 1rem; border-radius: 12px; }
+ }
+ @media (min-width: 577px) {
+ .bottom-nav { display: none; }
+ body { padding-bottom: 2rem; }
+ }
+ </style>
+</head>
+<body>
+
+<div class="app-header">
+ <div class="container" style="max-width: 800px;">
+ <div class="text-center">
+ <h2>🏠 Sales & Walk-in Tracking</h2>
+ <span class="subtitle">ระบบติดตามลูกค้าและบันทึก Walk-in</span>
+ </div>
+ <div class="admin-row" id="adminRow">
+ <input type="password" id="adminPassword" placeholder="🔑 รหัสผู้บริหาร">
+ <button onclick="checkAdminLogin()">⚙️ ผู้บริหาร</button>
+ <button onclick="openPermissions()">🔐 สิทธิ์ Dashboard</button>
+ </div>
+ </div>
+</div>
+
+<div class="container" style="max-width: 800px; margin-top: 12px;">
+ <div class="d-none d-sm-flex gap-2 mb-3 justify-content-center">
+ <button class="btn btn-outline-primary btn-sm" onclick="showMainSection('marketing')" id="deskNavMkt">📋 ฝ่ายการตลาด</button>
+ <button class="btn btn-outline-secondary btn-sm" onclick="showMainSection('sales')" id="deskNavSales">💼 ฝ่ายขาย</button>
+ <button class="btn btn-outline-secondary btn-sm" onclick="openDashboard()">📈 แผนขาย/การตลาด</button>
+ </div>
+</div>
+
+<div class="bottom-nav d-sm-none">
+ <button onclick="showMainSection('marketing')" id="mobNavMkt" class="active">
+ <span class="nav-icon">📋</span>การตลาด
+ </button>
+ <button onclick="showMainSection('sales')" id="mobNavSales">
+ <span class="nav-icon">💼</span>ฝ่ายขาย
+ </button>
+ <button onclick="openDashboard()" id="mobNavDashboard">
+ <span class="nav-icon">📈</span>แผน
+ </button>
+</div>
+
+<div class="container" style="max-width: 800px; padding-bottom: 70px; position: relative; z-index: 10;">
+
+ <div id="marketingSection" class="card" style="border-top: 4px solid var(--accent-blue);">
+ <div class="section-title blue">📋 ฝ่ายการตลาด (Lead)</div>
+ <div class="input-group mb-3">
+ <select id="myMktName" class="form-select">
+ <option value="">-- คุณคือใคร (การตลาด)? --</option>
+ <option value="พัช">พัช</option>
+ <option value="เบนซ์">เบนซ์</option>
+ </select>
+ <input type="password" id="mktPassword" class="form-control" placeholder="รหัสผ่าน" style="max-width: 120px;">
+ <button class="btn btn-outline-primary" onclick="loginMkt()">เข้าสู่ระบบ</button>
+ </div>
+
+ <div id="mktTabsContainer" class="hidden">
+ <ul class="nav nav-tabs mb-3">
+ <li class="nav-item"><a class="nav-link active" id="tabMktAdd" href="javascript:void(0);" onclick="switchMktTab('add')">➕ เพิ่ม Lead</a></li>
+ <li class="nav-item"><a class="nav-link" id="tabMktList" href="javascript:void(0);" onclick="switchMktTab('list')">📊 ดูข้อมูล</a></li>
+ </ul>
+
+ <div id="mktAddFormBox">
+ <form id="leadForm" onsubmit="submitLead(event)">
+ <div class="row">
+ <div class="col-12 mb-2"><label>ชื่อลูกค้า *</label><input type="text" id="custName" class="form-control" required></div>
+ <div class="col-6 mb-2"><label>ที่มา (Source) *</label>
+ <select id="source" class="form-select" required>
+ <option value="">-เลือก-</option>
+ <option value="Facebook MSG">Facebook MSG</option><option value="Facebook LG">Facebook LG</option>
+ <option value="Tiktok">Tiktok</option><option value="Tiktok Lead">Tiktok Lead</option>
+ <option value="Line OA">Line OA</option><option value="Website">Website</option>
+ <option value="Google">Google</option>
+ </select>
+ </div>
+ <div class="col-6 mb-2"><label>โครงการ *</label>
+ <select id="project" class="form-select" onchange="toggleLeadFields()" required><option value="">-เลือก-</option></select>
+ </div>
+ </div>
+ <div id="leadValleyFields" class="row hidden p-2 mb-2">
+ <div class="col-12 text-primary fw-bold mb-1"><small>🏡 ข้อมูลประเมินเบื้องต้น (เฉพาะวัลเลย์)</small></div>
+ <div class="col-6 mb-2"><label>งบประมาณ</label>
+ <select id="leadBudget" class="form-select"><option value="">-เลือก-</option><option value="1-2 ล้านบาท">1-2 ล้านบาท</option><option value="2-3 ล้านบาท">2-3 ล้านบาท</option><option value="3-4 ล้านบาท">3-4 ล้านบาท</option><option value="4-5 ล้านบาท">4-5 ล้านบาท</option><option value="5-6 ล้านบาท">5-6 ล้านบาท</option><option value="6-7 ล้านบาท">6-7 ล้านบาท</option><option value="7-8 ล้านบาท">7-8 ล้านบาท</option><option value="8-9 ล้านบาท">8-9 ล้านบาท</option><option value="9-10 ล้านบาท">9-10 ล้านบาท</option><option value="มากกว่า 10 ล้านบาท">มากกว่า 10 ล้านบาท</option></select>
+ </div>
+ <div class="col-6 mb-2"><label>แบบบ้านที่สนใจ</label>
+ <select id="leadHouse" class="form-select"><option value="">-เลือก-</option><option value="Lily">Lily</option><option value="Freesia">Freesia</option><option value="Camellia">Camellia</option><option value="Magnolia">Magnolia</option></select>
+ </div>
+ </div>
+ <div class="alert alert-info py-1 mb-2"><small>กรอกเบอร์, Line, หรือ Email อย่างน้อย 1 ช่อง</small></div>
+ <div class="mb-2"><input type="text" id="custPhone" class="form-control" placeholder="เบอร์โทรศัพท์ (0XX-XXX-XXXX)" oninput="formatPhone(this)"></div>
+ <div class="mb-2"><input type="text" id="custLine" class="form-control" placeholder="Line ID"></div>
+ <div class="mb-2"><input type="email" id="custEmail" class="form-control" placeholder="Email"></div>
+ <div class="col-12 mb-3"><label>หมายเหตุ</label><textarea id="leadRemark" class="form-control" rows="2"></textarea></div>
+ <div class="mb-3"><label>เลือกเซลล์ *</label>
+ <select id="salesName" class="form-select" required><option value="">-เลือก-</option><option value="เซลล์ นิตต้า">เซลล์ นิตต้า</option><option value="เซลล์ อาร์ม">เซลล์ อาร์ม</option><option value="เซลล์ แอ๊นท์">เซลล์ แอ๊นท์</option><option value="เซลล์ มุก">เซลล์ มุก</option><option value="เซลล์ อันปัน">เซลล์ อันปัน</option></select>
+ </div>
+ <button type="submit" class="btn btn-primary w-100" id="btnSubmitLead">💾 บันทึก Lead</button>
+ </form>
+ </div>
+
+ <div id="mktListViewBox" class="hidden">
+ <p class="text-muted"><small>แสดงข้อมูลจาก Master Leads — แก้ไขวัน Follow Up ถัดไปได้</small></p>
+ <div class="row mb-3 filter-box">
+ <div class="col-md-6 mb-2 mb-md-0">
+ <label class="form-label text-primary fw-bold" style="font-size:0.85rem;">🏗️ โครงการ</label>
+ <select id="filterMktProject" class="form-select form-select-sm" onchange="applyMktFilters()"><option value="all">-- ทุกโครงการ --</option></select>
+ </div>
+ <div class="col-md-6">
+ <label class="form-label text-success fw-bold" style="font-size:0.85rem;">📅 สัปดาห์</label>
+ <select id="filterMktWeek" class="form-select form-select-sm" onchange="applyMktFilters()"><option value="all">-- ทุกสัปดาห์ --</option></select>
+ </div>
+ </div>
+ <div id="mktListContainer" class="list-group"></div>
+ </div>
+ </div>
+ </div>
+
+ <div id="salesSection" class="card hidden" style="border-top: 4px solid var(--accent-green);">
+ <div class="section-title green">💼 ฝ่ายขาย</div>
+
+ <div class="input-group mb-3">
+ <select id="mySalesName" class="form-select">
+ <option value="">-- คุณคือเซลล์คนไหน? --</option><option value="เซลล์ นิตต้า">เซลล์ นิตต้า</option><option value="เซลล์ อาร์ม">เซลล์ อาร์ม</option><option value="เซลล์ แอ๊นท์">เซลล์ แอ๊นท์</option><option value="เซลล์ มุก">เซลล์ มุก</option><option value="เซลล์ อันปัน">เซลล์ อันปัน</option>
+ </select>
+ <input type="password" id="salesPassword" class="form-control" placeholder="รหัส 4 หลัก" style="max-width: 120px;" oninput="checkAutoLoad()">
+ <button class="btn btn-outline-secondary" id="btnLoadSales" onclick="loadSalesData()">โหลดข้อมูล</button>
+ </div>
+
+ <div id="salesSummaryBar" class="summary-bar hidden">
+ <div class="summary-chip urgent">
+ <span class="chip-num" id="sumUrgent">0</span>
+ <span class="chip-label">ต้องตามวันนี้</span>
+ </div>
+ <div class="summary-chip lead">
+ <span class="chip-num" id="sumLead">0</span>
+ <span class="chip-label">Lead ทั้งหมด</span>
+ </div>
+ <div class="summary-chip walkin">
+ <span class="chip-num" id="sumWalkIn">0</span>
+ <span class="chip-label">Walk-in ทั้งหมด</span>
+ </div>
+ </div>
+
+ <ul class="nav nav-tabs mb-3 hidden" id="salesTabs">
+ <li class="nav-item"><a class="nav-link active" id="tabToday" href="javascript:void(0);" onclick="switchSalesTab('today')">📌 งานวันนี้ <span id="badgeToday" class="badge bg-danger">0</span></a></li>
+ <li class="nav-item"><a class="nav-link" id="tabLead" href="javascript:void(0);" onclick="switchSalesTab('lead')">👤 ลูกค้า Lead</a></li>
+ <li class="nav-item"><a class="nav-link" id="tabWalkInList" href="javascript:void(0);" onclick="switchSalesTab('walkinList')">🚶 ลูกค้า Walk-in</a></li>
+ <li class="nav-item"><a class="nav-link text-success" id="tabWalkIn" href="javascript:void(0);" onclick="switchSalesTab('walkin')"><b>+ ลง Walk-in</b></a></li>
+ </ul>
+
+ <div id="todayFilterBox" class="hidden filter-box mb-3" style="background: #fff5f5; border-color: #fca5a5;">
+ <label class="form-label fw-bold text-danger" style="font-size:0.85rem;">⚠️ กรองงานที่เลยกำหนด</label>
+ <select id="todayOverdueFilter" class="form-select form-select-sm fw-bold text-danger" style="border-color: #fca5a5;" onchange="applyTodayFilter()"></select>
+ </div>
+
+ <div id="salesFilterBox" class="hidden filter-box mb-3">
+ <label class="form-label text-primary fw-bold" style="font-size:0.85rem;">📅 เลือกสัปดาห์ที่ต้องการดู</label>
+ <select id="salesWeekFilter" class="form-select form-select-sm" onchange="applySalesFilter()"></select>
+ </div>
+
+ <div id="taskListToday" class="list-group mb-4"></div>
+ <div id="salesFilteredList" class="list-group mb-4 hidden"></div>
+
+ <div id="followUpFormBox" class="p-3 border rounded hidden mt-3">
+ <h5 id="followUpTitle" class="text-primary mb-3">บันทึกการติดตาม</h5>
+ <div id="historyBoxContainer" class="mb-3 hidden">
+ <label class="form-label fw-bold">📜 ประวัติการติดตามก่อนหน้า:</label>
+ <div id="historyBox" class="history-box"></div>
+ </div>
+ <input type="hidden" id="activeTaskId"><input type="hidden" id="activeTaskType">
+ <input type="hidden" id="activeTaskName"><input type="hidden" id="activeTaskPhone">
+ <input type="hidden" id="activeTaskSource"><input type="hidden" id="activeTaskProject">
+ 
+ <div class="mb-3"><label class="form-label">อัปเดตรายละเอียด (Note)</label><textarea id="followUpNote" class="form-control" rows="3"></textarea></div>
+ <div class="mb-3 form-check" id="apptCheckContainer">
+ <input type="checkbox" class="form-check-input" id="chkAppt" onchange="toggleApptDate()">
+ <label class="form-check-label text-primary fw-bold" for="chkAppt">📅 ลูกค้านัดหมายเข้าชมโครงการ</label>
+ </div>
+ <div class="mb-3 hidden" id="apptDateBox">
+ <label class="form-label text-danger">ระบุวันที่และเวลานัดหมาย</label>
+ <input type="datetime-local" id="followUpApptDate" class="form-control">
+ </div>
+ <button class="btn btn-success w-100" onclick="submitFollowUp()" id="btnSubmitFollow">✅ บันทึก Follow up</button>
+ <button class="btn btn-warning w-100 mt-2 hidden" onclick="markLeadAsWalkIn()" id="btnMarkWalkIn">🚶‍♂️ ย้ายเป็นลูกค้า Walk-in</button>
+ <button class="btn btn-danger w-100 mt-2" onclick="requestDeleteLead()" id="btnRequestDelete">🗑️ ขออนุมัติลบ</button>
+ <button class="btn btn-secondary w-100 mt-2" onclick="closeFollowUp()">ยกเลิก</button>
+ </div>
+
+ <div id="walkInFormBox" class="hidden">
+ <h5 class="mb-3 text-success fw-bold">🏠 บันทึกลูกค้า Walk-in</h5>
+ <form id="walkInForm" onsubmit="submitWalkIn(event)">
+ <input type="hidden" id="w_originalLeadId">
+ <div class="row">
+ <div class="col-6 mb-2"><label>เวลาเข้าชม</label><select id="w_time" class="form-select" required></select></div>
+ <div class="col-6 mb-2"><label>ชื่อลูกค้า</label><input type="text" id="w_name" class="form-control" required></div>
+ <div class="col-12 mb-2"><label>โครงการ *</label>
+ <select id="w_project" class="form-select" onchange="updateHouseType()" required>
+ <option value="">-เลือก-</option><option value="1.เวียสเต้ พระราม 2">1.เวียสเต้ พระราม 2</option><option value="2.เวอร์โซ่ แสมดำ-บางขุนเทียน">2.เวอร์โซ่ แสมดำ-บางขุนเทียน</option><option value="3.เวอร์โซ่ วัลเลย์ พระราม 2">3.เวอร์โซ่ วัลเลย์ พระราม 2</option>
+ </select>
+ </div>
+ <div class="col-6 mb-2"><label>อายุ</label><input type="number" id="w_age" class="form-control"></div>
+ <div class="col-6 mb-2"><label>เบอร์ติดต่อ</label><input type="text" id="w_phone" class="form-control" placeholder="0XX-XXX-XXXX" oninput="formatPhone(this)" required></div>
+ <div class="col-12 mb-2"><label>สื่อ (Source)</label>
+ <select id="w_source" class="form-select"><option value="">-เลือก-</option><option value="Facebook MSG">Facebook MSG</option><option value="Facebook LG">Facebook LG</option><option value="Tiktok">Tiktok</option><option value="Tiktok Lead">Tiktok Lead</option><option value="Line OA">Line OA</option><option value="Website">Website</option><option value="Google">Google</option><option value="Billboard">Billboard</option><option value="ป้ายบอกทาง">ป้ายบอกทาง</option><option value="ผ่านหน้าโครงการ">ผ่านหน้าโครงการ</option><option value="ลูกบ้านแนะนำ">ลูกบ้านแนะนำ</option><option value="เพื่อน/ญาติ แนะนำ">เพื่อน/ญาติ แนะนำ</option><option value="พนักงานแนะนำ">พนักงานแนะนำ</option><option value="Event">Event</option><option value="Agent">Agent</option></select>
+ </div>
+ <div class="col-6 mb-2"><label>จำนวนเข้าชม</label>
+ <select id="w_vCount" class="form-select"><option value="">-เลือก-</option><option>มาคนเดียว</option><option>มาคู่แฟน</option><option>มากับเพื่อน</option><option>มากับพ่อแม่ ครอบครัว</option><option>มากับลูก</option><option>มากับญาติ</option><option>มากับพี่น้อง</option><option>ไม่ทราบ</option></select>
+ </div>
+ <div class="col-6 mb-2"><label>จำนวนอยู่อาศัย</label>
+ <select id="w_rCount" class="form-select"><option value="">-เลือก-</option><option>1 - 2 ท่าน</option><option>3 - 4 ท่าน</option><option>มากกว่า 4 ท่าน</option><option>ไม่ทราบ</option></select>
+ </div>
+ <div class="col-6 mb-2"><label>รถ (ยี่ห้อ/รุ่น)</label>
+ <select id="w_car" class="form-select"><option value="">-เลือก-</option><option value="Toyota">Toyota</option><option value="Honda">Honda</option><option value="Isuzu">Isuzu</option><option value="Mitsubishi">Mitsubishi</option><option value="Nissan">Nissan</option><option value="Mazda">Mazda</option><option value="Ford">Ford</option><option value="MG">MG</option><option value="Suzuki">Suzuki</option><option value="BYD">BYD</option><option value="Tesla">Tesla</option><option value="GWM">GWM</option><option value="BMW">BMW</option><option value="Mercedes-Benz">Mercedes-Benz</option><option value="อื่นๆ">อื่นๆ</option></select>
+ </div>
+ <div class="col-6 mb-2"><label>เขตบ้าน</label>
+ <select id="w_homeDist" class="form-select" onchange="toggleOtherDist('home')"><option value="">-เลือก-</option><option value="บางขุนเทียน">บางขุนเทียน</option><option value="บางแค">บางแค</option><option value="สมุทรสาคร">สมุทรสาคร</option><option value="ราษฎร์บูรณะ">ราษฎร์บูรณะ</option><option value="บางบอน">บางบอน</option><option value="หนองแขม">หนองแขม</option><option value="พันท้ายนรสิงห์">พันท้ายนรสิงห์</option><option value="โคกขาม">โคกขาม</option><option value="แสมดำ">แสมดำ</option><option value="ท่าจีน">ท่าจีน</option><option value="มหาชัย">มหาชัย</option><option value="อื่นๆ">อื่นๆ</option></select>
+ <input type="text" id="w_homeDist_other" class="form-control mt-2 hidden" placeholder="ระบุเขตบ้านอื่นๆ">
+ </div>
+ <div class="col-6 mb-2"><label>เขตทำงาน</label>
+ <select id="w_workDist" class="form-select" onchange="toggleOtherDist('work')"><option value="">-เลือก-</option><option value="บางขุนเทียน">บางขุนเทียน</option><option value="บางแค">บางแค</option><option value="สมุทรสาคร">สมุทรสาคร</option><option value="ราษฎร์บูรณะ">ราษฎร์บูรณะ</option><option value="บางบอน">บางบอน</option><option value="หนองแขม">หนองแขม</option><option value="พันท้ายนรสิงห์">พันท้ายนรสิงห์</option><option value="โคกขาม">โคกขาม</option><option value="แสมดำ">แสมดำ</option><option value="ท่าจีน">ท่าจีน</option><option value="มหาชัย">มหาชัย</option><option value="อื่นๆ">อื่นๆ</option></select>
+ <input type="text" id="w_workDist_other" class="form-control mt-2 hidden" placeholder="ระบุเขตทำงานอื่นๆ">
+ </div>
+ <div class="col-6 mb-2"><label>เส้นทางที่มา</label>
+ <select id="w_road" class="form-select"><option value="">-เลือก-</option><option value="ถ.พระราม 2 (ขาเข้า) - แสมดำ">ถ.พระราม 2 (ขาเข้า) - แสมดำ</option><option value="ถ.พระราม 2 (ขาออก) - แสมดำ">ถ.พระราม 2 (ขาออก) - แสมดำ</option><option value="ซ.พันท้ายฯ">ซ.พันท้ายฯ</option><option value="ซ.แสมดำ">ซ.แสมดำ</option><option value="ถ.โคกขาม - โครงการ">ถ.โคกขาม - โครงการ</option><option value="ซ.แสมดำ 17">ซ.แสมดำ 17</option><option value="พระราม2 ซ.100">พระราม2 ซ.100</option><option value="ไม่ทราบ">ไม่ทราบ</option></select>
+ </div>
+ <div class="col-12 mb-2"><label>อาชีพ</label>
+ <select id="w_occ" class="form-select"><option value="">-เลือก-</option><option value="ธุรกิจส่วนตัว">ธุรกิจส่วนตัว</option><option value="พนักงานเอกชน">พนักงานเอกชน</option><option value="พนักงานรัฐ/รัฐวิสาหกิจ">พนักงานรัฐ/รัฐวิสาหกิจ</option><option value="ฟรีแลนซ์">ฟรีแลนซ์</option><option value="พนักงานโรงงาน">พนักงานโรงงาน</option><option value="ไม่ทราบ">ไม่ทราบ</option></select>
+ </div>
+ <div class="col-6 mb-2"><label>ประเภทอาชีพ</label>
+ <select id="w_occType" class="form-select" onchange="toggleOtherOccType()"><option value="">-เลือก-</option><option value="ผู้บริหาร/เจ้าของกิจการ">ผู้บริหาร/เจ้าของกิจการ</option><option value="พนักงานออฟฟิศทั่วไป">พนักงานออฟฟิศทั่วไป</option><option value="แพทย์/พยาบาล/เภสัชกร">แพทย์/พยาบาล/เภสัชกร</option><option value="วิศวกร/สถาปนิก">วิศวกร/สถาปนิก</option><option value="ครู/อาจารย์">ครู/อาจารย์</option><option value="ตำรวจ/ทหาร/ข้าราชการ">ตำรวจ/ทหาร/ข้าราชการ</option><option value="ค้าขาย/รับเหมา">ค้าขาย/รับเหมา</option><option value="ฟรีแลนซ์/IT/โปรแกรมเมอร์">ฟรีแลนซ์/IT/โปรแกรมเมอร์</option><option value="พนักงานโรงงาน/ฝ่ายผลิต">พนักงานโรงงาน/ฝ่ายผลิต</option><option value="นักศึกษา">นักศึกษา</option><option value="อื่นๆ">อื่นๆ</option></select>
+ <input type="text" id="w_occType_other" class="form-control mt-2 hidden" placeholder="ระบุประเภทอาชีพอื่นๆ">
+ </div>
+ <div class="col-6 mb-2"><label>ชื่อบริษัท</label><input type="text" id="w_company" class="form-control"></div>
+ <div class="col-6 mb-2"><label>รายได้ส่วนตัว</label>
+ <select id="w_pInc" class="form-select"><option value="">-เลือก-</option><option value="10k-20k">10k-20k</option><option value="20k-30k">20k-30k</option><option value="30k-40k">30k-40k</option><option value="40k-50k">40k-50k</option><option value="50K-60K">50K-60K</option><option value="60K-80K">60K-80K</option><option value="80K-100K">80K-100K</option><option value="100K-200K">100K-200K</option><option value="200K-300K">200K-300K</option><option value="มากกว่า 300K">มากกว่า 300K</option><option value="ไม่ทราบ">ไม่ทราบ</option></select>
+ </div>
+ <div class="col-6 mb-2"><label>รายได้ครอบครัว</label>
+ <select id="w_fInc" class="form-select"><option value="">-เลือก-</option><option value="10k-20k">10k-20k</option><option value="20k-30k">20k-30k</option><option value="30k-40k">30k-40k</option><option value="40k-50k">40k-50k</option><option value="50K-60K">50K-60K</option><option value="60K-80K">60K-80K</option><option value="80K-100K">80K-100K</option><option value="100K-200K">100K-200K</option><option value="200K-300K">200K-300K</option><option value="มากกว่า 300K">มากกว่า 300K</option><option value="ไม่ทราบ">ไม่ทราบ</option></select>
+ </div>
+ <div class="col-6 mb-2"><label>งบประมาณ</label>
+ <select id="w_budget" class="form-select"><option value="">-เลือก-</option><option>1-2 ล้านบาท</option><option>2-3 ล้านบาท</option><option>3-4 ล้านบาท</option><option>4-5 ล้านบาท</option><option>5-6 ล้านบาท</option><option>6-7 ล้านบาท</option><option>7-8 ล้านบาท</option><option>8-9 ล้านบาท</option><option>9-10 ล้านบาท</option><option>มากกว่า 10 ล้านบาท</option></select>
+ </div>
+ <div class="col-6 mb-2"><label>แบบบ้าน</label><select id="w_house" class="form-select"><option value="">-เลือก-</option><option>Modern</option><option>Italy</option></select></div>
+ <div class="col-6 mb-2"><label>เกรดลูกค้า</label>
+ <select id="w_grade" class="form-select" required><option value="">-เลือก-</option><option>A(จอง)</option><option>B(ติดตาม)</option><option>C(ติดตามแบบมีเงื่อนไข)</option><option>F(ไม่สนใจ)</option></select>
+ </div>
+ <div class="col-12 mb-2"><label>สาเหตุที่ไม่จอง</label>
+ <select id="w_noBook" class="form-select"><option value="">-เลือก-</option><option>จอง</option><option>เทียบโครงการอื่น</option><option>รอปรึกษา</option><option>ฟังก์ชัน</option><option>ราคา/โปร</option><option>ติดเรื่องทำเล/ทิศ</option><option>สินเชื่อ</option><option>สภาพแวดล้อม</option></select>
+ </div>
+ <div class="col-12 mb-2"><label>เหตุผลซื้อที่อยู่ใหม่</label>
+ <select id="w_buyR" class="form-select" onchange="toggleOtherBuyR()"><option value="">-เลือก-</option><option value="แต่งงาน/แยกที่อยู่อาศัย">แต่งงาน/แยกที่อยู่อาศัย</option><option value="เปลี่ยนสภาพแวดล้อมจากที่อยู่อาศัยเดิม">เปลี่ยนสภาพแวดล้อมจากที่อยู่อาศัยเดิม</option><option value="ทำเลเดินทางสะดวกขึ้น">ทำเลเดินทางสะดวกขึ้น</option><option value="ใกล้ที่ทำงาน">ใกล้ที่ทำงาน</option><option value="ใกล้บ้านญาติ/เพื่อน">ใกล้บ้านญาติ/เพื่อน</option><option value="ขนาดที่อยู่อาศัยใหญ่ขึ้น">ขนาดที่อยู่อาศัยใหญ่ขึ้น</option><option value="ซื้อเก็บเป็นทรัพย์สิน">ซื้อเก็บเป็นทรัพย์สิน</option><option value="ไม่อยากเช่าอาศัย">ไม่อยากเช่าอาศัย</option><option value="อื่นๆ">อื่นๆ (พิมพ์ระบุ)</option></select>
+ <input type="text" id="w_buyR_other" class="form-control mt-2 hidden" placeholder="ระบุเหตุผลอื่นๆ">
+ </div>
+ <div class="col-12 mb-2"><label>ระยะเวลาตัดสินใจซื้อ</label>
+ <select id="w_decisionTime" class="form-select"><option value="">-เลือก-</option><option value="น้อยกว่า 1 เดือน">น้อยกว่า 1 เดือน</option><option value="1 - 3 เดือน">1 - 3 เดือน</option><option value="4 - 6 เดือน">4 - 6 เดือน</option><option value="7 - 12 เดือน">7 - 12 เดือน</option><option value="1 ปี ขึ้นไป">1 ปี ขึ้นไป</option><option value="ไม่ทราบ">ไม่ทราบ</option></select>
+ </div>
+ <div class="col-12 mb-2"><label>วันที่สะดวกติดต่อกลับ</label><input type="datetime-local" id="w_contactBack" class="form-control"></div>
+ <div class="col-12 mb-3"><label>รายละเอียดเพิ่มเติม</label><textarea id="w_details" class="form-control" rows="2"></textarea></div>
+ </div>
+ <button type="submit" class="btn btn-success w-100" id="btnWalkIn">💾 บันทึก Walk-in</button>
+ </form>
+ </div>
+ </div>
+
+ <div id="adminSection" class="card hidden" style="border-top: 4px solid var(--accent-orange);">
+ <div class="section-title orange">⚙️ ส่วนจัดการของผู้บริหาร</div>
+ <ul class="nav nav-tabs mb-3">
+ <li class="nav-item"><a class="nav-link active" id="tabDel" href="javascript:void(0);" onclick="switchAdminTab('delete')">🗑️ รออนุมัติลบ <span id="badgePendingDel" class="badge bg-danger">0</span></a></li>
+ <li class="nav-item"><a class="nav-link" id="tabRep" href="javascript:void(0);" onclick="switchAdminTab('report')">📊 Report</a></li>
+ </ul>
+ <div id="adminDeleteList" class="list-group"></div>
+ <div id="adminReportBox" class="hidden">
+ <div class="alert alert-info" id="reportDateRange">กำลังโหลดข้อมูล...</div>
+ <div class="row">
+ <div class="col-md-6 mb-3"><div class="card p-3 shadow-sm" id="reportProjects"></div></div>
+ <div class="col-md-6 mb-3"><div class="card p-3 shadow-sm" id="reportSales"></div></div>
+ </div>
+ </div>
+ </div>
+
+</div>
+
+<script>
+ window.onerror = function(msg, url, lineNo, columnNo, error) { console.error(msg); return false; };
+
+ window.onload = function() {
+ let tSelect = document.getElementById('w_time');
+ for(let h=8; h<=20; h++) {
+ ['00', '30'].forEach(m => {
+ let timeStr = `${h.toString().padStart(2,'0')}:${m}`;
+ tSelect.add(new Option(timeStr, timeStr));
+ });
+ }
+ };
+
+ function formatPhone(obj) {
+ let numbers = obj.value.replace(/\D/g, '');
+ let char = { 3: '-', 6: '-' };
+ let format = '';
+ for (let i = 0; i < numbers.length; i++) { format += (char[i] || '') + numbers[i]; }
+ obj.value = format.substring(0, 12);
+ }
+
+ function updateHouseType() {
+ const project = document.getElementById('w_project').value;
+ const houseSelect = document.getElementById('w_house');
+ houseSelect.innerHTML = '<option value="">-เลือก-</option>';
+ let options = [];
+ if(project === "1.เวียสเต้ พระราม 2") options = ["Modern", "Italy"];
+ else if(project === "2.เวอร์โซ่ แสมดำ-บางขุนเทียน") options = ["เดี่ยว", "แฝด"];
+ else if(project === "3.เวอร์โซ่ วัลเลย์ พระราม 2") options = ["Lily", "Freesia", "Camellia", "Magnolia"];
+ options.forEach(opt => houseSelect.add(new Option(opt, opt)));
+ const roadSelect = document.getElementById('w_road');
+ roadSelect.innerHTML = '<option value="">-เลือก-</option>';
+ let roadOptions = [];
+ if(project === "1.เวียสเต้ พระราม 2") {
+ roadOptions = ["ถ.พระราม 2 (ขาเข้า) - พันท้ายฯ","ถ.พระราม 2 (ขาออก) - พันท้ายฯ","ซ.พันท้ายฯ - โครงการ","ซ.เส้นวิเศษสุข - ตลาดพรชัย","ถ.โคกขาม - โครงการ","ซ.ตรงข้าม รร.อัสสัมชัญสมุทรสาคร - โครงการ","ซ.แสมดำ - เส้นวิเศษสุข  โครงการ","ซ.ลัดศาลพันท้าย - โครงการ","ไม่ทราบ"];
+ } else {
+ roadOptions = ["ถ.พระราม 2 (ขาเข้า) - แสมดำ","ถ.พระราม 2 (ขาออก) - แสมดำ","ซ.พันท้ายฯ","ซ.แสมดำ","ถ.โคกขาม - โครงการ","ซ.แสมดำ 17","พระราม2 ซ.100","ไม่ทราบ"];
+ }
+ roadOptions.forEach(opt => roadSelect.add(new Option(opt, opt)));
+ }
+
+ // ================= Navigation =================
+ function openDashboard() {
+ const baseUrl = window.location.href.split('?')[0];
+ window.open(`${baseUrl}?page=dashboard`, '_blank', 'noopener');
+ }
+
+ function openPermissions() {
+ const baseUrl = window.location.href.split('?')[0];
+ window.open(`${baseUrl}?page=permissions`, '_blank', 'noopener');
+ }
+
+ function showMainSection(section) {
+ ['marketingSection', 'salesSection', 'adminSection'].forEach(sec => {
+ let el = document.getElementById(sec); if(el) el.classList.add('hidden');
+ });
+ let target = document.getElementById(section + 'Section');
+ if(target) target.classList.remove('hidden');
+ ['mobNavMkt','mobNavSales'].forEach(id => { let e = document.getElementById(id); if(e) e.classList.remove('active'); });
+ if(section === 'marketing') { let e = document.getElementById('mobNavMkt'); if(e) e.classList.add('active'); }
+ if(section === 'sales') { let e = document.getElementById('mobNavSales'); if(e) e.classList.add('active'); }
+ document.getElementById('adminRow').style.display = (section === 'admin') ? 'none' : 'flex';
+ }
+
+ // ================= Marketing =================
+ function loginMkt() {
+ const mktName = document.getElementById('myMktName').value;
+ const pass = document.getElementById('mktPassword').value;
+ if(!mktName) { alert("เลือกชื่อการตลาดก่อนครับ"); return; }
+ if(mktName === "พัช" && pass !== "4144") { alert("❌ รหัสผ่านไม่ถูกต้อง"); document.getElementById('mktPassword').value = ""; return; }
+ if(mktName === "เบนซ์" && pass !== "9881") { alert("❌ รหัสผ่านไม่ถูกต้อง"); document.getElementById('mktPassword').value = ""; return; }
+ const projSelect = document.getElementById('project');
+ projSelect.innerHTML = '<option value="">-เลือก-</option>';
+ ["1.เวียสเต้ พระราม 2","2.เวอร์โซ่ แสมดำ-บางขุนเทียน","3.เวอร์โซ่ วัลเลย์ พระราม 2"].forEach(p => projSelect.add(new Option(p, p)));
+ document.getElementById('mktTabsContainer').classList.remove('hidden');
+ switchMktTab('add');
+ document.getElementById('mktPassword').value = "";
+ }
+ function switchMktTab(tab) {
+ document.getElementById('mktAddFormBox').classList.add('hidden');
+ document.getElementById('mktListViewBox').classList.add('hidden');
+ document.getElementById('tabMktAdd').classList.remove('active');
+ document.getElementById('tabMktList').classList.remove('active');
+ if(tab === 'add') { document.getElementById('mktAddFormBox').classList.remove('hidden'); document.getElementById('tabMktAdd').classList.add('active'); }
+ else { document.getElementById('mktListViewBox').classList.remove('hidden'); document.getElementById('tabMktList').classList.add('active'); loadMktData(); }
+ }
+ function toggleLeadFields() {
+ const proj = document.getElementById('project').value;
+ const valleyBox = document.getElementById('leadValleyFields');
+ if (proj === "3.เวอร์โซ่ วัลเลย์ พระราม 2") { valleyBox.classList.remove('hidden'); }
+ else { valleyBox.classList.add('hidden'); document.getElementById('leadBudget').value = ""; document.getElementById('leadHouse').value = ""; }
+ }
+ function submitLead(e) {
+ e.preventDefault();
+ const data = { name: document.getElementById('custName').value, source: document.getElementById('source').value, project: document.getElementById('project').value, phone: document.getElementById('custPhone').value, line: document.getElementById('custLine').value, email: document.getElementById('custEmail').value, salesName: document.getElementById('salesName').value, leadBudget: document.getElementById('leadBudget').value, leadHouse: document.getElementById('leadHouse').value, leadRemark: document.getElementById('leadRemark').value };
+ if(!data.phone && !data.line && !data.email) { alert("กรอกข้อมูลติดต่อด้วยครับ"); return; }
+ const btn = document.getElementById('btnSubmitLead'); btn.disabled = true; btn.innerText = "กำลังบันทึก...";
+ google.script.run.withSuccessHandler(res => { alert(res.message); document.getElementById('leadForm').reset(); toggleLeadFields(); btn.disabled = false; btn.innerText = "💾 บันทึก Lead"; }).saveNewLead(data);
+ }
+
+ let currentMktData = [];
+ function getWeekLabel(isoString) {
+ if (!isoString) return "ไม่ระบุวันที่";
+ let d = new Date(isoString); if (isNaN(d.getTime())) return "ไม่ระบุวันที่";
+ let day = d.getDay(); let diff = d.getDate() - day + (day === 0 ? -6 : 1);
+ let monday = new Date(d); monday.setDate(diff);
+ let sunday = new Date(monday); sunday.setDate(monday.getDate() + 6);
+ let mStr = monday.toLocaleDateString('th-TH', {day:'numeric', month:'short'});
+ let sStr = sunday.toLocaleDateString('th-TH', {day:'numeric', month:'short', year:'2-digit'});
+ return `จ. ${mStr} - อา. ${sStr}`;
+ }
+ function getWeekKey(isoString) {
+ if (!isoString) return "9999-99";
+ let d = new Date(isoString); if (isNaN(d.getTime())) return "9999-99";
+ let day = d.getDay(); let diff = d.getDate() - day + (day === 0 ? -6 : 1);
+ let monday = new Date(d); monday.setDate(diff);
+ return monday.toISOString().split('T')[0];
+ }
+ function loadMktData() {
+ const mktName = document.getElementById('myMktName').value;
+ document.getElementById('mktListContainer').innerHTML = "<p class='text-center mt-3'>กำลังโหลดข้อมูล...</p>";
+ google.script.run
+ .withFailureHandler(err => document.getElementById('mktListContainer').innerHTML = `<p class='text-center text-danger'>❌ Error: ${err.message}</p>`)
+ .withSuccessHandler(data => {
+ if(data && data.length > 0 && data[0].error) { document.getElementById('mktListContainer').innerHTML = `<p class='text-center text-danger'>❌ ${data[0].message}</p>`; return; }
+ currentMktData = data || [];
+ currentMktData.sort((a, b) => new Date(b.dateAdded) - new Date(a.dateAdded));
+ let projs = [...new Set(currentMktData.map(item => item.project))].filter(p => p);
+ let pSelect = document.getElementById('filterMktProject');
+ pSelect.innerHTML = '<option value="all">-- ทุกโครงการ --</option>';
+ projs.forEach(p => pSelect.add(new Option(p, p)));
+ currentMktData.forEach(item => { item.weekLabel = getWeekLabel(item.dateAdded); });
+ let weeks = [...new Set(currentMktData.map(item => item.weekLabel))].filter(w => w !== "ไม่ระบุวันที่");
+ let wSelect = document.getElementById('filterMktWeek');
+ wSelect.innerHTML = '<option value="all">-- ทุกสัปดาห์ --</option>';
+ weeks.forEach(w => wSelect.add(new Option(w, w)));
+ applyMktFilters();
+ }).getMarketingData(mktName);
+ }
+ function applyMktFilters() {
+ let selProj = document.getElementById('filterMktProject').value;
+ let selWeek = document.getElementById('filterMktWeek').value;
+ let filtered = currentMktData.filter(item => {
+ return (selProj === 'all' || item.project === selProj) && (selWeek === 'all' || item.weekLabel === selWeek);
+ });
+ renderMktList(filtered);
+ }
+ function renderMktList(dataToRender) {
+ const box = document.getElementById('mktListContainer');
+ box.innerHTML = (dataToRender.length === 0) ? "<p class='text-center mt-3 text-muted'>ไม่พบข้อมูลครับ</p>" : "";
+ dataToRender.forEach(task => {
+ let historyHtml = "";
+ if(task.history && task.history.length > 0) {
+ task.history.forEach((h, i) => { let dObj = new Date(h.time); let dStr = isNaN(dObj.getTime()) ? h.time : dObj.toLocaleString('th-TH', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}); historyHtml += `<small class="d-block text-muted">ครั้งที่ ${i+1} (${dStr}): ${h.note}</small>`; });
+ } else { historyHtml = `<small class="text-muted">- ยังไม่มีประวัติ -</small>`; }
+ let dateVal = "", daysLeftHtml = "";
+ if(task.nextDate) { let d = new Date(task.nextDate); if(!isNaN(d.getTime())) { dateVal = d.toISOString().split('T')[0]; let today = new Date(); today.setHours(0,0,0,0); let nDate = new Date(d); nDate.setHours(0,0,0,0); if (task.status !== "Completed" && task.status !== "รออนุมัติลบ" && task.status !== "ย้ายไป Walk-in แล้ว" && task.status !== "ลบแล้ว") { let diffDays = Math.round((nDate - today) / 86400000); if (diffDays > 0) daysLeftHtml = `<span class="due-pill upcoming ms-1">อีก ${diffDays} วัน</span>`; else if (diffDays === 0) daysLeftHtml = `<span class="due-pill today ms-1">ตามวันนี้</span>`; else daysLeftHtml = `<span class="due-pill overdue ms-1">เลยกำหนด ${Math.abs(diffDays)} วัน</span>`; } } }
+ let walkInDetailsHtml = "";
+ if (task.details) { let titlePrefix = (task.id.startsWith("W")) ? "🏠 ข้อมูล Walk-in:" : "📋 ข้อมูลจากการตลาด:"; walkInDetailsHtml = `<div class="mt-2 p-2 border border-warning rounded" style="font-size:0.8rem; background: #fffbeb;"><b class="text-warning">${titlePrefix}</b><br>${task.details.replace(/\n/g, '<br>')}</div>`; }
+ box.innerHTML += `<div class="list-group-item mb-2 rounded" style="border-left:4px solid var(--accent-blue);"><div class="d-flex justify-content-between align-items-center"><div><b>${task.name} <span class="badge ${task.id.startsWith('W') ? 'bg-warning text-dark' : 'bg-primary'}">${task.source}</span></b>${daysLeftHtml}</div><span class="badge bg-secondary">${task.status}</span></div><div style="font-size:0.85rem;" class="mt-1"><div class="text-success fw-bold pb-1 mb-1 border-bottom">📅 ${task.weekLabel}</div><div>👨‍💼 <b>เซลล์:</b> ${task.sales} | 🏗️ <b>โครงการ:</b> ${task.project}</div>${walkInDetailsHtml}<hr class="my-1"><b>📜 ประวัติ:</b><br>${historyHtml}<hr class="my-1"><div class="d-flex align-items-center mt-2"><span class="me-2 fw-bold text-secondary">📅 เลื่อนวัน:</span><input type="date" id="mktDate-${task.id}" class="form-control form-control-sm me-2" style="width:150px;" value="${dateVal}"><button class="btn btn-sm btn-outline-primary" onclick="saveMktDate('${task.id}','${task.type}',this)">บันทึก</button></div></div></div>`;
+ });
+ }
+ function saveMktDate(taskId, type, btnElem) {
+ const prevText = btnElem.innerText; btnElem.disabled = true; btnElem.innerText = "...";
+ const newDate = document.getElementById(`mktDate-${taskId}`).value;
+ if(!newDate) { alert("กรุณาเลือกวันที่ครับ"); btnElem.disabled = false; btnElem.innerText = prevText; return; }
+ google.script.run.withFailureHandler(err => { alert("Error: " + err.message); btnElem.disabled = false; btnElem.innerText = prevText; }).withSuccessHandler(res => { alert(res.message); loadMktData(); }).updateNextFollowDate(taskId, type, newDate);
+ }
+
+ // ================= Sales =================
+ let cachedSalesData = null; 
+ let currentSalesView = 'Lead'; 
+
+ function checkAutoLoad() { if (document.getElementById('salesPassword').value.length === 4) loadSalesData(); }
+
+ function loadSalesData() {
+ const salesName = document.getElementById('mySalesName').value;
+ const password = document.getElementById('salesPassword').value;
+ if(!salesName) { alert("เลือกชื่อเซลล์ก่อนครับ"); return; }
+ const passwords = {"เซลล์ นิตต้า":"4713","เซลล์ อาร์ม":"5662","เซลล์ แอ๊นท์":"8829","เซลล์ มุก":"4773","เซลล์ อันปัน":"1805"};
+ if(password !== passwords[salesName]) { if(password.length >= 4) { alert("❌ รหัสผ่านไม่ถูกต้อง!"); document.getElementById('salesPassword').value = ""; } return; }
+
+ document.getElementById('taskListToday').innerHTML = "<p class='text-center'>กำลังโหลด...</p>";
+ document.getElementById('btnLoadSales').innerText = "..."; document.getElementById('btnLoadSales').disabled = true;
+ document.getElementById('salesTabs').classList.add('hidden');
+ document.getElementById('salesSummaryBar').classList.add('hidden');
+ document.getElementById('todayFilterBox').classList.add('hidden');
+ closeFollowUp(); document.getElementById('walkInFormBox').classList.add('hidden');
+
+ google.script.run
+ .withFailureHandler(err => { document.getElementById('taskListToday').innerHTML = `<p class='text-center text-danger'>Error: ${err.message}</p>`; document.getElementById('btnLoadSales').innerText = "โหลดข้อมูล"; document.getElementById('btnLoadSales').disabled = false; })
+ .withSuccessHandler(data => {
+ cachedSalesData = data;
+ let leadTasks = data.allTasks.filter(t => t.type === 'Lead');
+ let walkInTasks = data.allTasks.filter(t => t.type === 'WalkIn');
+
+ document.getElementById('badgeToday').innerText = data.todayTasks.length;
+
+ document.getElementById('sumUrgent').innerText = data.todayTasks.length;
+ document.getElementById('sumLead').innerText = leadTasks.length;
+ document.getElementById('sumWalkIn').innerText = walkInTasks.length;
+ document.getElementById('salesSummaryBar').classList.remove('hidden');
+ document.getElementById('salesTabs').classList.remove('hidden');
+
+ // สร้าง Dropdown สัปดาห์
+ let weeksMap = {};
+ data.allTasks.forEach(task => {
+ let refDate = task.nextDate || null;
+ task._weekKey = getWeekKey(refDate);
+ task._weekLabel = getWeekLabel(refDate);
+ if (task._weekKey) weeksMap[task._weekKey] = task._weekLabel;
+ });
+
+ let sortedWeekKeys = Object.keys(weeksMap).sort((a,b) => {
+ if(a === '9999-99') return 1;
+ if(b === '9999-99') return -1;
+ return b.localeCompare(a);
+ });
+
+ let wSelect = document.getElementById('salesWeekFilter');
+ wSelect.innerHTML = '<option value="all">-- ทุกสัปดาห์ --</option>';
+ sortedWeekKeys.forEach(k => { wSelect.add(new Option(k === '9999-99' ? '❓ ไม่ระบุวันติดตาม' : weeksMap[k], k)); });
+
+ renderTodayList(data.todayTasks);
+ switchSalesTab('today');
+ document.getElementById('btnLoadSales').innerText = "โหลดข้อมูล"; document.getElementById('btnLoadSales').disabled = false;
+ }).getSalesData(salesName);
+ }
+
+ function switchSalesTab(tab) {
+ document.getElementById('taskListToday').classList.add('hidden');
+ document.getElementById('salesFilterBox').classList.add('hidden');
+ document.getElementById('salesFilteredList').classList.add('hidden');
+ document.getElementById('walkInFormBox').classList.add('hidden');
+ document.getElementById('todayFilterBox').classList.add('hidden');
+
+ ['tabToday', 'tabLead', 'tabWalkInList', 'tabWalkIn'].forEach(id => { let e = document.getElementById(id); if(e) e.classList.remove('active'); });
+ closeFollowUp();
+
+ if(tab === 'today') { 
+ document.getElementById('taskListToday').classList.remove('hidden'); 
+ if (cachedSalesData && cachedSalesData.todayTasks.length > 0) {
+ document.getElementById('todayFilterBox').classList.remove('hidden');
+ }
+ document.getElementById('tabToday').classList.add('active'); 
+ }
+ else if(tab === 'lead') { 
+ currentSalesView = 'Lead';
+ document.getElementById('salesFilterBox').classList.remove('hidden'); 
+ document.getElementById('salesFilteredList').classList.remove('hidden'); 
+ document.getElementById('tabLead').classList.add('active'); 
+ applySalesFilter();
+ }
+ else if(tab === 'walkinList') { 
+ currentSalesView = 'WalkIn';
+ document.getElementById('salesFilterBox').classList.remove('hidden'); 
+ document.getElementById('salesFilteredList').classList.remove('hidden'); 
+ document.getElementById('tabWalkInList').classList.add('active'); 
+ applySalesFilter();
+ }
+ else if(tab === 'walkin') { 
+ document.getElementById('walkInFormBox').classList.remove('hidden'); 
+ document.getElementById('tabWalkIn').classList.add('active'); 
+ }
+ }
+
+ function applySalesFilter() {
+ let selWeek = document.getElementById('salesWeekFilter').value;
+ let filtered = cachedSalesData.allTasks.filter(t => t.type === currentSalesView);
+ if (selWeek !== 'all') filtered = filtered.filter(t => t._weekKey === selWeek);
+ renderFilteredSalesList(filtered);
+ }
+
+ function renderFilteredSalesList(tasks) {
+ const container = document.getElementById('salesFilteredList');
+ container.innerHTML = tasks.length === 0 ? "<p class='text-center mt-4 text-muted'>ไม่มีข้อมูลในสัปดาห์นี้ครับ 🍃</p>" : "";
+ tasks.sort((a,b) => {
+ let aD = a.nextDate ? new Date(a.nextDate).getTime() : Infinity;
+ let bD = b.nextDate ? new Date(b.nextDate).getTime() : Infinity;
+ return aD - bD;
+ });
+ tasks.forEach(task => {
+ let badgeColor = task.type === "WalkIn" ? "bg-warning text-dark" : "bg-primary";
+ let duePill = getDuePill(task);
+ let btn = document.createElement('button');
+ btn.className = "list-group-item list-group-item-action";
+ btn.innerHTML = `<div class="d-flex justify-content-between align-items-start mb-1"><div><b>${task.name}</b> <span class="badge ${badgeColor}" style="font-size:0.68rem;">${task.source}</span> ${duePill}</div><span class="badge bg-secondary">${task.status}</span></div><div style="font-size:0.82rem;"><span class="text-muted">📞 ${task.phone}</span> · <span class="text-muted">🏗️ ${task.project}</span></div>`;
+ btn.onclick = () => openFollowUp(task.id, task.type, task.name, task.status, task.history, task.details, task.source, task.project, task.phone);
+ container.appendChild(btn);
+ });
+ }
+
+ function renderTodayList(tasks) {
+ const container = document.getElementById('taskListToday');
+ if (tasks.length === 0) { 
+ container.innerHTML = "<p class='text-center mt-4 text-muted'>ไม่มีงานที่ต้องตามวันนี้ครับ 🎉</p>"; 
+ document.getElementById('todayFilterBox').classList.add('hidden');
+ return; 
+ }
+
+ tasks.forEach(t => {
+ if (!t.nextDate) {
+ t._overdueId = 0; t._overdueLabel = "📍 วันนี้ (ลูกค้าใหม่)";
+ } else {
+ let nDate = new Date(t.nextDate); nDate.setHours(0,0,0,0);
+ let today = new Date(); today.setHours(0,0,0,0);
+ let diff = Math.round((nDate - today) / 86400000);
+ 
+ if (diff >= 0) {
+ t._overdueId = 0; t._overdueLabel = "📍 วันนี้ (ลูกค้าใหม่)";
+ } else {
+ let od = Math.abs(diff);
+ if (od === 1) { t._overdueId = 1; t._overdueLabel = "⚠️ เลยกำหนด 1 วัน"; }
+ else if (od >= 2 && od <= 3) { t._overdueId = 2; t._overdueLabel = "⚠️ เลยกำหนด 2-3 วัน"; }
+ else if (od >= 4 && od <= 5) { t._overdueId = 4; t._overdueLabel = "⚠️ เลยกำหนด 4-5 วัน"; }
+ else if (od >= 6 && od <= 7) { t._overdueId = 6; t._overdueLabel = "⚠️ เลยกำหนด 6-7 วัน"; }
+ else if (od >= 8 && od <= 14) { t._overdueId = 8; t._overdueLabel = "⚠️ เลยกำหนด 8-14 วัน"; }
+ else if (od >= 15 && od <= 30) { t._overdueId = 15; t._overdueLabel = "⚠️ เลยกำหนด 15-30 วัน"; }
+ else if (od >= 31 && od <= 60) { t._overdueId = 31; t._overdueLabel = "⚠️ เลยกำหนด 31-60 วัน"; }
+ else { t._overdueId = 61; t._overdueLabel = "⚠️ เลยกำหนด > 60 วัน"; }
+ }
+ }
+ });
+
+ let uniqueGroups = [];
+ let map = {};
+ tasks.forEach(t => {
+ if (!map[t._overdueId]) {
+ map[t._overdueId] = t._overdueLabel;
+ uniqueGroups.push({ id: t._overdueId, label: t._overdueLabel });
+ }
+ });
+ uniqueGroups.sort((a, b) => a.id - b.id);
+
+ let sel = document.getElementById('todayOverdueFilter');
+ sel.innerHTML = '<option value="all">-- ดูทั้งหมด --</option>';
+ uniqueGroups.forEach(g => { sel.add(new Option(g.label, g.id)); });
+
+ document.getElementById('todayFilterBox').classList.remove('hidden');
+ applyTodayFilter();
+ }
+
+ function applyTodayFilter() {
+ let selId = document.getElementById('todayOverdueFilter').value;
+ let filteredTasks = cachedSalesData.todayTasks;
+ 
+ if (selId !== 'all') {
+ filteredTasks = filteredTasks.filter(t => t._overdueId.toString() === selId);
+ }
+
+ const container = document.getElementById('taskListToday');
+ container.innerHTML = "";
+ if (filteredTasks.length === 0) { 
+ container.innerHTML = "<p class='text-center mt-4 text-muted'>ไม่มีงานในหมวดหมู่นี้ครับ 🎉</p>"; 
+ return; 
+ }
+
+ filteredTasks.sort((a,b) => { 
+ let aD = a.nextDate ? new Date(a.nextDate).getTime() : Infinity; 
+ let bD = b.nextDate ? new Date(b.nextDate).getTime() : Infinity; 
+ return aD - bD; 
+ });
+
+ filteredTasks.forEach(task => {
+ let badgeColor = task.type === "WalkIn" ? "bg-warning text-dark" : "bg-primary";
+ let typeLabel = task.type === "WalkIn" ? "🚶 Walk-in" : "👤 Lead";
+ let duePill = getDuePill(task);
+ const btn = document.createElement('button');
+ btn.className = "list-group-item list-group-item-action";
+ btn.innerHTML = `<div class="d-flex justify-content-between align-items-start mb-1"><div><b>${task.name}</b> <span class="badge ${badgeColor}" style="font-size:0.68rem;">${typeLabel}</span> ${duePill}</div><span class="badge bg-secondary">${task.status}</span></div><div style="font-size:0.82rem;"><span class="text-muted">📞 ${task.phone}</span> · <span class="text-muted">🏗️ ${task.project}</span></div>`;
+ btn.onclick = () => openFollowUp(task.id, task.type, task.name, task.status, task.history, task.details, task.source, task.project, task.phone);
+ container.appendChild(btn);
+ });
+ }
+
+ function getDuePill(task) {
+ if (!task.nextDate) return task.status === 'New' ? '<span class="due-pill today">🆕 ใหม่</span>' : '';
+ let nDate = new Date(task.nextDate); nDate.setHours(0,0,0,0);
+ let today = new Date(); today.setHours(0,0,0,0);
+ let diff = Math.round((nDate - today) / 86400000);
+ if (diff < 0) return `<span class="due-pill overdue">⚠️ เลย ${Math.abs(diff)} วัน</span>`;
+ if (diff === 0) return '<span class="due-pill today">📍 วันนี้</span>';
+ return `<span class="due-pill upcoming">⏳ อีก ${diff} วัน</span>`;
+ }
+
+ function toggleApptDate() {
+ const chk = document.getElementById('chkAppt'); const box = document.getElementById('apptDateBox');
+ if(chk.checked) box.classList.remove('hidden');
+ else { box.classList.add('hidden'); document.getElementById('followUpApptDate').value = ""; }
+ }
+
+ function openFollowUp(taskId, type, name, status, history, details, source, project, phone) {
+ if(status === "Completed" || status === "ย้ายไป Walk-in แล้ว") { alert("ลูกค้ารายนี้ Follow up จบไปแล้วครับ"); return; }
+ if(status === "รออนุมัติลบ") { alert("กำลังรออนุมัติการลบจากผู้บริหารครับ"); return; }
+ document.getElementById('activeTaskId').value = taskId;
+ document.getElementById('activeTaskType').value = type;
+ document.getElementById('activeTaskName').value = name || "";
+ document.getElementById('activeTaskPhone').value = phone || "";
+ document.getElementById('activeTaskSource').value = source || "";
+ document.getElementById('activeTaskProject').value = project || "";
+ document.getElementById('followUpTitle').innerText = `บันทึกผลของ: ${name} (${type})`;
+ document.getElementById('followUpNote').value = "";
+ document.getElementById('chkAppt').checked = false;
+ document.getElementById('apptDateBox').classList.add('hidden');
+ document.getElementById('followUpApptDate').value = "";
+ if (type === "Lead") { document.getElementById('btnMarkWalkIn').classList.remove('hidden'); document.getElementById('apptCheckContainer').classList.remove('hidden'); }
+ else { document.getElementById('btnMarkWalkIn').classList.add('hidden'); document.getElementById('apptCheckContainer').classList.add('hidden'); }
+ const historyBox = document.getElementById('historyBox');
+ const hContainer = document.getElementById('historyBoxContainer');
+ historyBox.innerHTML = "";
+ if((history && history.length > 0) || (details && details.trim() !== "")) {
+ if(details && details.trim() !== "") {
+ let titlePrefix = (type === "WalkIn") ? "🏠 ข้อมูลตอน Walk-in:" : "📋 จากฝ่ายการตลาด:";
+ historyBox.innerHTML += `<div class="history-item" style="background:#f0f9ff; border-left:3px solid var(--accent-blue); padding:8px 8px 8px 12px; border-radius:6px;"><b class="text-primary">${titlePrefix}</b><br>${details.trim().replace(/\n/g, '<br>')}</div>`;
+ }
+ if(history && history.length > 0) {
+ history.forEach((h, index) => { let dateObj = new Date(h.time); let dateStr = isNaN(dateObj.getTime()) ? h.time : dateObj.toLocaleString('th-TH', {day:'2-digit', month:'2-digit', year:'2-digit', hour:'2-digit', minute:'2-digit'}); historyBox.innerHTML += `<div class="history-item mt-2"><b>ครั้งที่ ${index+1}</b> (${dateStr})<br>📝 ${h.note}</div>`; });
+ }
+ hContainer.classList.remove('hidden');
+ } else { hContainer.classList.add('hidden'); }
+ document.getElementById('followUpFormBox').classList.remove('hidden');
+ document.getElementById('followUpFormBox').scrollIntoView({behavior: "smooth"});
+ }
+ function closeFollowUp() { document.getElementById('followUpFormBox').classList.add('hidden'); }
+
+ function submitFollowUp() {
+ const taskId = document.getElementById('activeTaskId').value;
+ const type = document.getElementById('activeTaskType').value;
+ const note = document.getElementById('followUpNote').value.trim();
+ if(!note) { alert("กรุณากรอก Note ครับ"); return; }
+ const apptDate = document.getElementById('chkAppt').checked ? document.getElementById('followUpApptDate').value : "";
+ const btn = document.getElementById('btnSubmitFollow'); btn.disabled = true; btn.innerText = "กำลังบันทึก...";
+ google.script.run
+ .withFailureHandler(err => { alert("Error: " + err.message); btn.disabled = false; btn.innerText = "✅ บันทึก Follow up"; })
+ .withSuccessHandler(res => { alert(res.message); btn.disabled = false; btn.innerText = "✅ บันทึก Follow up"; loadSalesData(); })
+ .updateFollowUp(taskId, note, type, apptDate);
+ }
+
+ function markLeadAsWalkIn() {
+ if(!confirm("ระบบจะพาท่านไปยังฟอร์ม Walk-in เพื่อกรอกรายละเอียดลูกค้ารายนี้เพิ่มเติม ยืนยันหรือไม่?")) return;
+ const name = document.getElementById('activeTaskName').value;
+ const phone = document.getElementById('activeTaskPhone').value;
+ const source = document.getElementById('activeTaskSource').value;
+ const project = document.getElementById('activeTaskProject').value;
+ const leadId = document.getElementById('activeTaskId').value;
+ closeFollowUp();
+ document.getElementById('w_name').value = name;
+ document.getElementById('w_phone').value = phone;
+ const projSelect = document.getElementById('w_project');
+ for(let i=0; i<projSelect.options.length; i++) { if(projSelect.options[i].value === project) projSelect.selectedIndex = i; }
+ updateHouseType();
+ const sourceSelect = document.getElementById('w_source');
+ let foundSource = false;
+ for(let i=0; i<sourceSelect.options.length; i++) { if(sourceSelect.options[i].value === source) { sourceSelect.selectedIndex = i; foundSource = true; break; } }
+ if(!foundSource && source) { sourceSelect.add(new Option(source, source, false, true)); sourceSelect.value = source; }
+ document.getElementById('w_originalLeadId').value = leadId;
+ switchSalesTab('walkin');
+ alert("กรุณากรอกข้อมูล Walk-in ให้ครบถ้วน แล้วกด 'บันทึก Walk-in' ด้านล่างสุดครับ");
+ }
+
+ function toggleOtherDist(type) { const s = document.getElementById(`w_${type}Dist`); const o = document.getElementById(`w_${type}Dist_other`); if(s.value==="อื่นๆ"){o.classList.remove("hidden");o.required=true;}else{o.classList.add("hidden");o.required=false;o.value="";} }
+ function toggleOtherBuyR() { const s = document.getElementById('w_buyR'); const o = document.getElementById('w_buyR_other'); if(s.value==="อื่นๆ"){o.classList.remove("hidden");o.required=true;}else{o.classList.add("hidden");o.required=false;o.value="";} }
+ function toggleOtherOccType() { const s = document.getElementById('w_occType'); const o = document.getElementById('w_occType_other'); if(s.value==="อื่นๆ"){o.classList.remove("hidden");o.required=true;}else{o.classList.add("hidden");o.required=false;o.value="";} }
+
+ function submitWalkIn(e) {
+ e.preventDefault();
+ let hDist = document.getElementById('w_homeDist').value; if(hDist==='อื่นๆ') hDist = document.getElementById('w_homeDist_other').value;
+ let wDist = document.getElementById('w_workDist').value; if(wDist==='อื่นๆ') wDist = document.getElementById('w_workDist_other').value;
+ let reasonBuy = document.getElementById('w_buyR').value; if(reasonBuy==='อื่นๆ') reasonBuy = document.getElementById('w_buyR_other').value;
+ let occTypeVal = document.getElementById('w_occType').value; if(occTypeVal==='อื่นๆ') occTypeVal = document.getElementById('w_occType_other').value;
+ const data = { saleName: document.getElementById('mySalesName').value, originalLeadId: document.getElementById('w_originalLeadId').value, visitTime: document.getElementById('w_time').value, custName: document.getElementById('w_name').value, age: document.getElementById('w_age').value, phone: document.getElementById('w_phone').value, source: document.getElementById('w_source').value, project: document.getElementById('w_project').value, vCount: document.getElementById('w_vCount').value, rCount: document.getElementById('w_rCount').value, occ: document.getElementById('w_occ').value, pInc: document.getElementById('w_pInc').value, fInc: document.getElementById('w_fInc').value, budget: document.getElementById('w_budget').value, house: document.getElementById('w_house').value, grade: document.getElementById('w_grade').value, noBook: document.getElementById('w_noBook').value, buyR: reasonBuy, decisionTime: document.getElementById('w_decisionTime').value, contactBack: document.getElementById('w_contactBack').value, details: document.getElementById('w_details').value, car: document.getElementById('w_car').value, homeDist: hDist, workDist: wDist, road: document.getElementById('w_road').value, occType: occTypeVal, company: document.getElementById('w_company').value };
+ if(!data.saleName) { alert("กรุณาเลือกชื่อเซลล์ด้านบนสุดก่อนครับ"); return; }
+ const btn = document.getElementById('btnWalkIn'); btn.disabled = true; btn.innerText = "กำลังบันทึก...";
+ google.script.run
+ .withFailureHandler(err => { alert("Error: " + err.message); btn.disabled = false; btn.innerText = "💾 บันทึก Walk-in"; })
+ .withSuccessHandler(res => { alert(res.message); document.getElementById('walkInForm').reset(); document.getElementById('w_originalLeadId').value = ""; ['w_homeDist_other','w_workDist_other','w_buyR_other','w_occType_other'].forEach(id => document.getElementById(id).classList.add('hidden')); btn.disabled = false; btn.innerText = "💾 บันทึก Walk-in"; loadSalesData(); })
+ .saveWalkIn(data);
+ }
+
+ // ================= Admin =================
+ function checkAdminLogin() {
+ let pass = document.getElementById('adminPassword').value;
+ if (pass === "Winer@5905576") { showMainSection('admin'); loadAdminData(); document.getElementById('adminPassword').value = ""; }
+ else { alert("❌ รหัสผ่านไม่ถูกต้อง"); document.getElementById('adminPassword').value = ""; }
+ }
+ function switchAdminTab(tab) {
+ document.getElementById('adminDeleteList').classList.add('hidden'); document.getElementById('adminReportBox').classList.add('hidden');
+ document.getElementById('tabDel').classList.remove('active'); document.getElementById('tabRep').classList.remove('active');
+ if(tab==='delete'){ document.getElementById('adminDeleteList').classList.remove('hidden'); document.getElementById('tabDel').classList.add('active'); }
+ else { document.getElementById('adminReportBox').classList.remove('hidden'); document.getElementById('tabRep').classList.add('active'); }
+ }
+ function requestDeleteLead() {
+ if(!confirm("ยืนยันการส่งขออนุมัติลบรายชื่อนี้?")) return;
+ const taskId = document.getElementById('activeTaskId').value; const type = document.getElementById('activeTaskType').value;
+ google.script.run.withSuccessHandler(res => { alert(res.message); closeFollowUp(); loadSalesData(); }).changeLeadStatus(taskId, type, "รออนุมัติลบ");
+ }
+ function confirmDeleteAdmin(taskId, type) {
+ if(!confirm("ยืนยันการ 'ลบถาวร' ใช่หรือไม่?")) return;
+ google.script.run.withSuccessHandler(res => { alert("ลบสำเร็จ!"); loadAdminData(); }).changeLeadStatus(taskId, type, "ลบแล้ว");
+ }
+ function loadAdminData() {
+ document.getElementById('adminDeleteList').innerHTML = "<p class='text-center'>กำลังโหลด...</p>";
+ google.script.run
+ .withFailureHandler(err => document.getElementById('adminDeleteList').innerHTML = `<p class='text-center text-danger'>❌ Error: ${err.message}</p>`)
+ .withSuccessHandler(data => {
+ if(data.error) { document.getElementById('adminDeleteList').innerHTML = `<p class='text-center text-danger'>❌ Error: ${data.message}</p>`; return; }
+ const delBox = document.getElementById('adminDeleteList');
+ delBox.innerHTML = data.pendingDeletes.length === 0 ? "<p class='text-center text-success mt-3'>ไม่มีรายการรออนุมัติลบครับ</p>" : "";
+ document.getElementById('badgePendingDel').innerText = data.pendingDeletes.length;
+ data.pendingDeletes.forEach(p => { delBox.innerHTML += `<div class="list-group-item d-flex justify-content-between align-items-center mb-2 shadow-sm rounded"><div><b>${p.name}</b> <span class="badge bg-info text-dark">${p.project}</span><br><small class="text-muted">เซลล์: ${p.sales} (${p.type})</small></div><button class="btn btn-sm btn-danger" onclick="confirmDeleteAdmin('${p.id}','${p.type}')">ลบถาวร</button></div>`; });
+ document.getElementById('reportDateRange').innerHTML = `<b>${data.report.dateRange}</b>`;
+ let projHtml = `<h6 class="fw-bold mb-3" style="color:var(--accent-blue)">📊 Lead รายโครงการ</h6>`;
+ for(let p in data.report.projects) projHtml += `<p class="mb-1 text-secondary">${p}: <span class="badge bg-primary rounded-pill">${data.report.projects[p]}</span></p>`;
+ document.getElementById('reportProjects').innerHTML = projHtml;
+ let salesHtml = `<h6 class="fw-bold mb-3" style="color:var(--accent-green)">📈 ประสิทธิภาพรายเซลล์</h6>`;
+ for(let s in data.report.sales) salesHtml += `<div class="mb-3 border-bottom pb-2"><b>${s}</b><br><small class="text-muted">📥 รับลูกค้าใหม่/Walk-in: <b class="text-primary">${data.report.sales[s]}</b></small></div>`;
+ document.getElementById('reportSales').innerHTML = salesHtml;
+ }).getAdminData();
+ }
+</script>
+</body>
+</html>
